@@ -11,6 +11,21 @@ export async function activate(context: vscode.ExtensionContext) {
 
   credentialsManager = new CredentialsManager(context.secrets);
 
+  // Helper function to initialize tree view
+  const initializeTreeView = async (token: string) => {
+    if (!treeDataProvider) {
+      treeDataProvider = new DenoDeployTreeDataProvider(token);
+
+      const treeView = vscode.window.createTreeView('denoDeployExplorer', {
+        treeDataProvider,
+        showCollapseAll: true,
+      });
+
+      context.subscriptions.push(treeView);
+      console.log('Deno Deploy tree view initialized');
+    }
+  };
+
   // Check if token exists
   const token = await credentialsManager.getToken();
   const isAuthenticated = !!token;
@@ -36,6 +51,9 @@ export async function activate(context: vscode.ExtensionContext) {
 
           await credentialsManager.setToken(token);
           vscode.window.showInformationMessage('Deno Deploy token saved successfully!');
+
+          // Initialize tree view if not already done
+          await initializeTreeView(token);
 
           // Update authentication context and refresh
           await vscode.commands.executeCommand('setContext', 'denoDeployAuthenticated', true);
@@ -81,17 +99,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // Initialize tree view if authenticated
   if (isAuthenticated && token) {
-    treeDataProvider = new DenoDeployTreeDataProvider(token);
-
-    const treeView = vscode.window.createTreeView('denoDeployExplorer', {
-      treeDataProvider,
-      showCollapseAll: true,
-    });
-
-    context.subscriptions.push(treeView);
-
-    // Show welcome message
-    vscode.window.showInformationMessage('Deno Deploy Manager ready! Expand organizations in the sidebar.');
+    await initializeTreeView(token);
+    vscode.window.showInformationMessage('Deno Deploy Manager ready! Your apps are shown in the sidebar.');
   } else {
     // Show prompt to set token
     const response = await vscode.window.showInformationMessage(
