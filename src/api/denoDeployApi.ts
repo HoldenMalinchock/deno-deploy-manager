@@ -1,25 +1,9 @@
-export interface Organization {
-  id: string;
-  name: string;
-}
-
-export interface Deployment {
-  id: string;
-  status: 'success' | 'failure' | 'pending' | 'running';
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface App {
   id: string;
-  name: string;
-  organizationId: string;
-  status: 'success' | 'failure' | 'pending' | 'running' | 'unknown';
-  createdAt: string;
-  updatedAt: string;
-  lastDeploymentId?: string;
-  lastDeployment?: Deployment;
-  url?: string;
+  slug: string;
+  layers: unknown[];
+  updated_at: string;
+  created_at: string;
 }
 
 export class DenoDeployAPI {
@@ -49,41 +33,21 @@ export class DenoDeployAPI {
     return response.json() as Promise<T>;
   }
 
-  async getOrganizations(): Promise<Organization[]> {
-    const response = await this.fetch<{
-      organizations: Organization[];
-    }>('/organizations');
-    return response.organizations;
-  }
-
-  async getApps(organizationId: string): Promise<App[]> {
+  async getApps(): Promise<App[]> {
     try {
-      const response = await this.fetch<{
-        apps: App[];
-      }>(`/organizations/${organizationId}/apps`);
-
-      // Enhance apps with status
-      return response.apps.map(app => ({
-        ...app,
-        status: app.status || 'unknown',
-      }));
+      const apps = await this.fetch<App[]>('/apps');
+      return apps;
     } catch (error) {
       console.error('Error fetching apps:', error);
       return [];
     }
   }
 
-  async getApp(organizationId: string, appId: string): Promise<App> {
-    return this.fetch<App>(`/organizations/${organizationId}/apps/${appId}`);
+  async getApp(appId: string): Promise<App> {
+    return this.fetch<App>(`/apps/${appId}`);
   }
 
-  async getDeploymentStatus(organizationId: string, deploymentId: string): Promise<Deployment> {
-    return this.fetch<Deployment>(
-      `/organizations/${organizationId}/deployments/${deploymentId}`
-    );
-  }
-
-  async getAppUrl(organizationId: string, appId: string): Promise<string> {
-    return `https://console.deno.com/organizations/${organizationId}/apps/${appId}`;
+  async getAppUrl(appSlug: string): Promise<string> {
+    return `https://console.deno.com/deployments/${appSlug}`;
   }
 }

@@ -32,7 +32,7 @@ export async function activate(context: vscode.ExtensionContext) {
         try {
           // Validate token by making a simple API call
           const api = new DenoDeployAPI(token);
-          await api.getOrganizations();
+          await api.getApps();
 
           await credentialsManager.setToken(token);
           vscode.window.showInformationMessage('Deno Deploy token saved successfully!');
@@ -60,7 +60,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   const openInBrowserCommand = vscode.commands.registerCommand(
     'deno-deploy-manager.openInBrowser',
-    async (orgId: string, appId: string) => {
+    async (appId: string) => {
       try {
         const token = await credentialsManager.getToken();
         if (!token) {
@@ -69,7 +69,7 @@ export async function activate(context: vscode.ExtensionContext) {
         }
 
         const api = new DenoDeployAPI(token);
-        const url = await api.getAppUrl(orgId, appId);
+        const url = await api.getAppUrl(appId);
         vscode.env.openExternal(vscode.Uri.parse(url));
       } catch (error) {
         vscode.window.showErrorMessage('Failed to open app in browser');
