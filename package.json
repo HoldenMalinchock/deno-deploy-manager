@@ -1,0 +1,83 @@
+{
+  "name": "deno-deploy-manager",
+  "displayName": "Deno Deploy Manager",
+  "description": "Manage your Deno Deploy organizations, apps, and deployments from VS Code",
+  "version": "0.1.0",
+  "author": "h.malinchock@verizon.net",
+  "publisher": "community",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "denoDeployExplorer",
+          "name": "Deno Deploy",
+          "when": "denoDeployAuthenticated"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "deno-deploy-manager.setToken",
+        "title": "Deno Deploy: Set Authentication Token"
+      },
+      {
+        "command": "deno-deploy-manager.refresh",
+        "title": "Deno Deploy: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "deno-deploy-manager.openInBrowser",
+        "title": "Open in Browser"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "deno-deploy-manager.refresh",
+          "when": "view == denoDeployExplorer",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "deno-deploy-manager.openInBrowser",
+          "when": "view == denoDeployExplorer && viewItem == app"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.90.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "esbuild": "^0.19.10",
+    "eslint": "^8.55.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}
