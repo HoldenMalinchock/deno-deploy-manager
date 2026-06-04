@@ -1,10 +1,5 @@
 import * as vscode from 'vscode';
-import { DenoDeployAPI, App } from './api/denoDeployApi';
-
-interface Organization {
-  id: string;
-  name: string;
-}
+import { DenoDeployAPI, App, Organization } from './api/denoDeployApi';
 
 export class DenoDeployTreeDataProvider implements vscode.TreeDataProvider<TreeItem> {
   private _onDidChangeTreeData: vscode.EventEmitter<TreeItem | undefined | null | void> =
@@ -115,14 +110,28 @@ class AppTreeItem extends TreeItem {
   ) {
     super(id, label, 'app', collapsibleState);
 
-    const statusIcon = this.status === 'success' ? '✓' : '●';
-    const statusColor = this.status === 'success' ? 'testing.runAction' : 'notebookError.border';
+    const statusIcons: Record<string, string> = {
+      'success': '✓',
+      'failure': '✕',
+      'pending': '◌',
+      'running': '⚡',
+      'unknown': '?',
+    };
+
+    const statusIcon = statusIcons[this.status] || '?';
 
     this.description = `${statusIcon} ${this.status}`;
     this.tooltip = `Status: ${this.status}\nLast updated: ${new Date(lastUpdated).toLocaleString()}`;
-    this.iconPath = new vscode.ThemeIcon(
-      this.status === 'success' ? 'pass' : 'loading'
-    );
+
+    const iconMap: Record<string, string> = {
+      'success': 'pass',
+      'failure': 'error',
+      'pending': 'clock',
+      'running': 'sync',
+      'unknown': 'question',
+    };
+
+    this.iconPath = new vscode.ThemeIcon(iconMap[this.status] || 'question');
 
     this.command = {
       title: 'Open in Browser',

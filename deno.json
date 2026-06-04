@@ -1,0 +1,19 @@
+{
+  "tasks": {
+    "bundle": "deno bundle --allow-all src/extension.ts dist/extension.js",
+    "bundle-watch": "deno watch -A deno bundle src/extension.ts dist/extension.js",
+    "check": "deno check --allow-all src/extension.ts",
+    "lint": "deno lint src/",
+    "fmt": "deno fmt src/"
+  },
+  "imports": {},
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.window"
+    ],
+    "strict": true
+  }
+}

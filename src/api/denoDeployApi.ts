@@ -1,33 +1,29 @@
-interface Organization {
+export interface Organization {
   id: string;
   name: string;
 }
 
-interface Deployment {
+export interface Deployment {
   id: string;
-  status: string;
+  status: 'success' | 'failure' | 'pending' | 'running';
   createdAt: string;
-}
-
-interface Deployment_ {
-  id: string;
-  status: string;
-  createdAt: string;
+  updatedAt: string;
 }
 
 export interface App {
   id: string;
   name: string;
   organizationId: string;
-  deploymentId: string | null;
+  status: 'success' | 'failure' | 'pending' | 'running' | 'unknown';
   createdAt: string;
   updatedAt: string;
+  lastDeploymentId?: string;
   lastDeployment?: Deployment;
-  status?: string;
+  url?: string;
 }
 
 export class DenoDeployAPI {
-  private baseUrl = 'https://api.deno.com/v1';
+  private baseUrl = 'https://api.deno.com/v2';
 
   constructor(private token: string) {}
 
@@ -45,6 +41,8 @@ export class DenoDeployAPI {
     });
 
     if (!response.ok) {
+      const errorBody = await response.text();
+      console.error(`API Error: ${response.status} ${response.statusText}`, errorBody);
       throw new Error(`API Error: ${response.status} ${response.statusText}`);
     }
 
@@ -52,19 +50,31 @@ export class DenoDeployAPI {
   }
 
   async getOrganizations(): Promise<Organization[]> {
-    return this.fetch<Organization[]>('/organizations');
+    const response = await this.fetch<{
+      organizations: Organization[];
+    }>('/organizations');
+    return response.organizations;
   }
 
   async getApps(organizationId: string): Promise<App[]> {
-    const response = await this.fetch<{
-      deployments: App[];
-    }>(`/organizations/${organizationId}/deployments`);
+    try {
+      const response = await this.fetch<{
+        apps: App[];
+      }>(`/organizations/${organizationId}/apps`);
 
-    // Enhance apps with deployment status
-    return response.deployments.map(app => ({
-      ...app,
-      status: app.status || 'pending',
-    }));
+      // Enhance apps with status
+      return response.apps.map(app => ({
+        ...app,
+        status: app.status || 'unknown',
+      }));
+    } catch (error) {
+      console.error('Error fetching apps:', error);
+      return [];
+    }
+  }
+
+  async getApp(organizationId: string, appId: string): Promise<App> {
+    return this.fetch<App>(`/organizations/${organizationId}/apps/${appId}`);
   }
 
   async getDeploymentStatus(organizationId: string, deploymentId: string): Promise<Deployment> {
@@ -74,6 +84,6 @@ export class DenoDeployAPI {
   }
 
   async getAppUrl(organizationId: string, appId: string): Promise<string> {
-    return `https://dash.deno.com/organizations/${organizationId}/deployments/${appId}`;
+    return `https://console.deno.com/organizations/${organizationId}/apps/${appId}`;
   }
 }
