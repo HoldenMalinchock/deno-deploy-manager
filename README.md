@@ -1,6 +1,6 @@
 # Deno Deploy Manager
 
-A VS Code extension to manage your Deno Deploy organizations, apps, and deployments directly from your editor. Built with Deno and targeting Deno Deploy v2 API.
+A VS Code extension to manage your Deno Deploy organizations, apps, and deployments directly from your editor. Built with TypeScript and targeting Deno Deploy v2 API.
 
 ## Features
 
@@ -13,7 +13,7 @@ A VS Code extension to manage your Deno Deploy organizations, apps, and deployme
 ## Installation
 
 1. Clone this repository
-2. Install [Deno](https://deno.land) (v1.30+)
+2. Run `npm install`
 3. Press `F5` in VS Code to open the extension development host
 
 ## Usage
@@ -50,37 +50,37 @@ Click on any app to open it directly in console.deno.com.
 
 ### Prerequisites
 
-- Deno 1.30+
+- Node.js 16+
 - VS Code 1.90+
+
+### Setup
+
+```bash
+npm install
+```
 
 ### Build
 
 ```bash
-deno task bundle
+npm run esbuild
 ```
 
 ### Watch Mode (Auto-rebuild on file changes)
 
 ```bash
-deno task bundle-watch
+npm run esbuild-watch
 ```
 
 ### Type Check
 
 ```bash
-deno task check
+npm run compile
 ```
 
 ### Lint
 
 ```bash
-deno task lint
-```
-
-### Format Code
-
-```bash
-deno task fmt
+npm run lint
 ```
 
 ### Run Extension
