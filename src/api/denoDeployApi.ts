@@ -9,7 +9,7 @@ export interface App {
 export class DenoDeployAPI {
   private baseUrl = 'https://api.deno.com/v2';
 
-  constructor(private token: string) {}
+  constructor(private token: string, private orgUsername?: string) {}
 
   private async fetch<T>(path: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${path}`;
@@ -48,6 +48,9 @@ export class DenoDeployAPI {
   }
 
   async getAppUrl(appSlug: string): Promise<string> {
-    return `https://console.deno.com/deployments/${appSlug}`;
+    if (!this.orgUsername) {
+      throw new Error('Organization username not configured');
+    }
+    return `https://console.deno.com/${this.orgUsername}/${appSlug}`;
   }
 }

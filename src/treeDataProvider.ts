@@ -10,8 +10,8 @@ export class DenoDeployTreeDataProvider implements vscode.TreeDataProvider<TreeI
   private api: DenoDeployAPI;
   private apps: App[] = [];
 
-  constructor(private token: string) {
-    this.api = new DenoDeployAPI(token);
+  constructor(private token: string, private orgUsername: string) {
+    this.api = new DenoDeployAPI(token, orgUsername);
   }
 
   refresh(): void {
@@ -39,6 +39,7 @@ export class DenoDeployTreeDataProvider implements vscode.TreeDataProvider<TreeI
         app =>
           new AppTreeItem(
             app.id,
+            app.slug,
             app.slug,
             app.updated_at,
             vscode.TreeItemCollapsibleState.None
@@ -69,6 +70,7 @@ export class TreeItem extends vscode.TreeItem {
 class AppTreeItem extends TreeItem {
   constructor(
     id: string,
+    private slug: string,
     label: string,
     private lastUpdated: string,
     collapsibleState: vscode.TreeItemCollapsibleState
@@ -82,7 +84,7 @@ class AppTreeItem extends TreeItem {
     this.command = {
       title: 'Open in Browser',
       command: 'deno-deploy-manager.openInBrowser',
-      arguments: [id],
+      arguments: [slug],
     };
   }
 }
